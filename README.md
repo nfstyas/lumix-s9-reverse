@@ -9,7 +9,7 @@
 | 问题 | 答案 | 等级 |
 |---|---|---|
 | 固件能解吗 | 能。容器结构完全解析，55 分区，加密部分用本机取到的密钥可 100% 校验通过 | `[实测]` |
-| 密钥能静态拿到吗 | 不能。密钥不在固件里，必须从设备 RAM 读 | `[实测]` |
+| 密钥能静态拿到吗 | 固件里没有，必须从设备 RAM 读；但这把密钥后被社区仓库 `lumix-s9-prores422` 明文公开（见 [01 §5.4](docs/zh/01-固件与密钥.md)） | `[实测]` |
 | 能改固件刷回去吗 | 不能。`+0x220` 是 ECDSA P-256 签名，私钥在厂商侧 | `[实测]` |
 | 标定/设置数据在哪 | 实机 EEPROM 的 8 个 `eep_*` 分区；应用启动后把它打包到 RAM `0x1_0F81_0000`（`0x86400` B）。更新包里的是**空白模板**。控制台 `dq` 约 65 KB/s，8.4 秒就能 dump 完 | `[实测]` |
 | 能做模拟器吗 | 能。`hesperus` 0.8.1 原生模拟器（Rust，不依赖 QEMU）；导入实机 EEPROM 后界面变中文，7-tap 走完首启进入拍摄界面（live view 画面未建模） | `[实测]` |
@@ -74,6 +74,7 @@ EEPROM 8 分区在 flash 的落点（`camera import` 使用）：
 | [`hesperus-project/hesperus-emulator`](https://github.com/hesperus-project/hesperus-emulator)（原 `FilipNone/hesperus-novem`，GPL-3.0-or-later） | 原生模拟器本体；`docs/hardware.md` 的硬件图与 RAM 布局；`camera import` / `--controller` / `--readings`。我们做的：构建、逐项互证与实测 |
 | [`wlxz-v/lumix-s9-mod`](https://github.com/wlxz-v/lumix-s9-mod) | RAM-only 调制条目与状态参考（v1.8.0，45★，25 条）；`bt_flash`（PR #4，@blink1xxxx1）BLE 闪光灯方案；PR #6 USB 通信修复 |
 | [`wlxz-v/latent-venus`](https://github.com/wlxz-v/latent-venus) | State 8 持久化底座、SD 双文件自启包、中文 OSD 菜单包 |
+| [`wlxz-v/lumix-s9-prores422`](https://github.com/wlxz-v/lumix-s9-prores422) | ProRes 422 / 422 HQ 内录解锁（RAM-only 派发器 + Bank-7 补丁，v0.9.0-beta.3）；其文档明文公开了 S9 密钥（见 [01 §5.4](docs/zh/01-固件与密钥.md)）；我们用自解分区复核其 `verify_project.py --require-fw` 全部通过 |
 | [`LoredCast/lightbulb`](https://github.com/LoredCast/lightbulb)（GPL-2.0-or-later，S5 II） | USB-C SSD 实现（只读参考，未复制代码）：xHCI/MSC/exFAT 分层、寄存器常量、exFAT 写入器算法 |
 | [`iampaulc/lumix-s9-firmware-tools`](https://github.com/iampaulc/lumix-s9-firmware-tools) / [`iampaulc/open-camera-firmware`](https://github.com/iampaulc/open-camera-firmware) | UPD 容器/分区结构的独立实现，与我们的 CSV 互相印证 |
 | [`wynnmod/s5m2-emulator`](https://github.com/wynnmod/s5m2-emulator) | QEMU `s5m2` 机器模型（12-05 整机仿真的底座） |
